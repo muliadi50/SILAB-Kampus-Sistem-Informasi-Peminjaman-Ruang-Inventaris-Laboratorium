@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SILAB-Kampus — Sistem Informasi Peminjaman Ruang & Inventaris Laboratorium</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- AUTH VIEW -->
+  <section id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">SL</div>
+        <div>
+          <h1>SILAB-Kampus</h1>
+          <p>Sistem Informasi Peminjaman Ruang &amp; Inventaris Laboratorium</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" type="button">Masuk</button>
+        <button id="tab-register" class="auth-tab" type="button">Daftar Mahasiswa</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-email">Email Kampus</label>
+          <input id="login-email" type="email" required placeholder="nama@kampus.ac.id" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Kata Sandi</label>
+          <input id="login-password" type="password" required placeholder="Masukkan kata sandi" />
+        </div>
+        <button class="btn btn-primary btn-full" type="submit">Masuk ke Sistem</button>
+
+        <div class="demo-box">
+          <span>Akun Demo Cepat:</span>
+          <div class="demo-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="fill-admin">Admin / Laboran</button>
+            <button type="button" class="btn btn-outline btn-sm" id="fill-mhs">Mahasiswa</button>
+          </div>
+        </div>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="reg-nim">NIM / NIP</label>
+            <input id="reg-nim" type="text" required placeholder="2304111099" />
+          </div>
+          <div class="form-group">
+            <label for="reg-prodi">Program Studi</label>
+            <input id="reg-prodi" type="text" required value="Teknik Informatika" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-name">Nama Lengkap</label>
+          <input id="reg-name" type="text" required placeholder="Nama lengkap Anda" />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Kampus</label>
+          <input id="reg-email" type="email" required placeholder="nim@mhs.kampus.ac.id" />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Kata Sandi (min. 6 karakter)</label>
+          <input id="reg-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
+        </div>
+        <button class="btn btn-primary btn-full" type="submit">Buat Akun Peminjam</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APP VIEW -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-mark">SL</div>
+        <div>
+          <div class="sidebar-title">SILAB-Kampus</div>
+          <div class="sidebar-sub">Manajemen Lab Terpadu</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="dashboard" type="button">Dashboard</button>
+        <button class="nav-item" data-page="labs" type="button">Ruang Laboratorium</button>
+        <button class="nav-item" data-page="items" type="button">Inventaris Alat</button>
+        <button class="nav-item" data-page="loans" type="button">Peminjaman &amp; Approval</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div id="user-name" class="user-name">-</div>
+          <div id="user-meta" class="user-meta">-</div>
+          <span id="user-role-badge" class="badge badge-info">-</span>
+        </div>
+        <button id="btn-logout" class="btn btn-outline btn-full btn-sm" type="button">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Dashboard Ringkasan</h2>
+          <p id="page-subtitle" class="subtitle">Monitoring peminjaman ruang dan inventaris laboratorium secara real-time.</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-export-csv" class="btn btn-outline" type="button">Ekspor CSV</button>
+          <button id="btn-open-loan" class="btn btn-primary" type="button">+ Ajukan Peminjaman</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD PAGE -->
+      <section id="page-dashboard" class="page-section">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Lab Tersedia</div>
+            <div id="kpi-labs" class="kpi-value">0</div>
+            <div id="kpi-labs-sub" class="kpi-sub">dari 0 laboratorium</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Unit Alat</div>
+            <div id="kpi-items" class="kpi-value">0</div>
+            <div id="kpi-items-sub" class="kpi-sub">inventaris aktif tercatat</div>
+          </div>
+          <div class="kpi-card kpi-warn">
+            <div class="kpi-label">Menunggu Persetujuan</div>
+            <div id="kpi-pending" class="kpi-value">0</div>
+            <div id="kpi-pending-sub" class="kpi-sub">pengajuan perlu ditinjau</div>
+          </div>
+          <div class="kpi-card kpi-ok">
+            <div class="kpi-label">Peminjaman Disetujui</div>
+            <div id="kpi-approved" class="kpi-value">0</div>
+            <div id="kpi-returned-sub" class="kpi-sub">0 selesai dikembalikan</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Utilisasi Ruang Laboratorium</h3>
+            </div>
+            <div id="lab-usage-chart" class="chart-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Pengajuan Terbaru</h3>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Peminjam</th>
+                    <th>Ruang / Alat</th>
+                    <th>Jadwal</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-loans-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LABS PAGE -->
+      <section id="page-labs" class="page-section hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input id="lab-search" type="search" placeholder="Cari kode, nama lab, lokasi, fasilitas..." />
+              <select id="lab-status-filter">
+                <option value="">Semua Status</option>
+                <option value="Tersedia">Tersedia</option>
+                <option value="Pemeliharaan">Pemeliharaan</option>
+              </select>
+            </div>
+            <button id="btn-add-lab" class="btn btn-primary admin-only hidden" type="button">+ Tambah Lab</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Laboratorium</th>
+                  <th>Lokasi</th>
+                  <th>Kapasitas</th>
+                  <th>Fasilitas Utama</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="labs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ITEMS PAGE -->
+      <section id="page-items" class="page-section hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input id="item-search" type="search" placeholder="Cari kode, nama alat, atau kategori..." />
+              <select id="item-category-filter">
+                <option value="">Semua Kategori</option>
+                <option value="Presentasi">Presentasi</option>
+                <option value="Jaringan">Jaringan</option>
+                <option value="IoT & Hardware">IoT &amp; Hardware</option>
+                <option value="Multimedia">Multimedia</option>
+                <option value="Aksesoris">Aksesoris</option>
+              </select>
+            </div>
+            <button id="btn-add-item" class="btn btn-primary admin-only hidden" type="button">+ Tambah Alat</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Alat</th>
+                  <th>Kategori</th>
+                  <th>Lokasi Lab</th>
+                  <th>Stok (Tersedia / Total)</th>
+                  <th>Kondisi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="items-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOANS PAGE -->
+      <section id="page-loans" class="page-section hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input id="loan-search" type="search" placeholder="Cari kode, nama peminjam, keperluan..." />
+              <select id="loan-status-filter">
+                <option value="">Semua Status</option>
+                <option value="Menunggu">Menunggu</option>
+                <option value="Disetujui">Disetujui</option>
+                <option value="Dikembalikan">Dikembalikan</option>
+                <option value="Ditolak">Ditolak</option>
+                <option value="Dibatalkan">Dibatalkan</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Peminjam</th>
+                  <th>Ruang Lab &amp; Alat</th>
+                  <th>Tanggal &amp; Jam</th>
+                  <th>Keperluan</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="loans-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL BACKDROP -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Judul Modal</h3>
+        <button id="modal-close" class="btn-icon" type="button">&times;</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
